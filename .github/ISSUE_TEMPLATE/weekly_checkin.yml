@@ -1,0 +1,23 @@
+name: Weekly check-in
+description: Structured status update
+title: "weekly: progress check-in"
+labels: ["weekly-checkin"]
+body:
+  - type: textarea
+    id: shipped
+    attributes:
+      label: What shipped this week?
+    validations:
+      required: true
+  - type: textarea
+    id: verified
+    attributes:
+      label: What was verified?
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: Next best step
+    validations:
+      required: true

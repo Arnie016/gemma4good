@@ -1,0 +1,73 @@
+name: Weekly Check-in Reminder
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  create-checkin-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create weekly issue if none open
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const label = "weekly-checkin";
+
+            const labels = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              owner,
+              repo,
+              per_page: 100
+            });
+
+            if (!labels.find(l => l.name === label)) {
+              await github.rest.issues.createLabel({
+                owner,
+                repo,
+                name: label,
+                color: "1D7A59",
+                description: "Recurring weekly build and submission progress status"
+              });
+            }
+
+            const openWeekly = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: "open",
+              labels: label,
+              per_page: 100
+            });
+
+            if (openWeekly.length > 0) {
+              core.info("Open weekly check-in already exists; skipping new issue.");
+              return;
+            }
+
+            const date = new Date().toISOString().slice(0, 10);
+            await github.rest.issues.create({
+              owner,
+              repo,
+              title: `weekly: progress check-in (${date})`,
+              labels: [label],
+              body: [
+                "## Weekly Progress Check-in",
+                "",
+                "### What shipped this week?",
+                "- ",
+                "",
+                "### What was verified?",
+                "- ",
+                "",
+                "### Blockers",
+                "- ",
+                "",
+                "### Next best step",
+                "- "
+              ].join("\n")
+            });
